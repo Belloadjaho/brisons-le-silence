@@ -14,6 +14,8 @@ type Temoignage = {
   created_at: string;
 };
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 function getDisplayName(t: Temoignage) {
   if (t.display_mode === 'anonymous') return 'Anonyme';
   if (t.display_name && t.display_name.trim() !== '') return t.display_name;
@@ -38,7 +40,7 @@ export default function TemoignageDetail() {
   useEffect(() => {
     if (!id) return;
 
-    fetch(`http://localhost:3000/api/testimonies/${id}`)
+    fetch(`${API}/api/testimonies/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error('Témoignage introuvable');
         return res.json();
@@ -84,7 +86,6 @@ export default function TemoignageDetail() {
     );
   }
 
-  // Préparation des paramètres pour le don
   const isAnonymous =
     temoignage.display_mode === 'anonymous' ||
     !temoignage.display_name ||
@@ -102,11 +103,9 @@ export default function TemoignageDetail() {
 
       <main className="flex-1 py-12 lg:py-16 px-6 lg:px-10">
         <article className="max-w-3xl mx-auto bg-white rounded-2xl border border-gray-200 shadow-sm relative overflow-hidden">
-          {/* Barre orange à gauche */}
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
 
           <div className="p-8 lg:p-12">
-            {/* En-tête auteur */}
             <div className="flex items-start justify-between mb-6">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl">
@@ -126,17 +125,14 @@ export default function TemoignageDetail() {
               <Quote className="w-8 h-8 text-gray-200 shrink-0" />
             </div>
 
-            {/* Titre */}
             <h1 className="font-heading font-bold text-3xl lg:text-4xl text-gray-900 leading-tight mb-6">
               {temoignage.title}
             </h1>
 
-            {/* Contenu complet */}
             <div className="text-gray-700 leading-relaxed whitespace-pre-line text-base lg:text-lg mb-10">
               {temoignage.content}
             </div>
 
-            {/* Encart don doux */}
             <div className="mb-8 rounded-2xl bg-primary/5 border border-primary/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -159,7 +155,6 @@ export default function TemoignageDetail() {
               </Link>
             </div>
 
-            {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-gray-100">
               <Link
                 to="/temoignages"

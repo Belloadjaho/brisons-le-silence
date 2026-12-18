@@ -3,6 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, ShieldCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
 import logo from '../assets/logo.jpg';
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -30,7 +32,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const res = await fetch('http://localhost:3000/api/auth/login', {
+      const res = await fetch(`${API}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -44,7 +46,6 @@ export default function Login() {
         storage.setItem('token', data.token);
         storage.setItem('user', JSON.stringify(data.user));
 
-        // ✅ Redirection selon le rôle
         if (data.user.role === 'admin') {
           navigate('/admin');
         } else {

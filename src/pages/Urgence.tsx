@@ -55,7 +55,6 @@ export default function Urgence() {
       <Header />
 
       <main className="flex-1">
-        {/* ---------- EN-TÊTE ---------- */}
         <section className="bg-purple-50/60 py-16 lg:py-20 px-6 lg:px-10 text-center">
           <div className="max-w-3xl mx-auto">
             <p className="text-xs font-bold tracking-widest text-secondary uppercase mb-4">
@@ -71,7 +70,6 @@ export default function Urgence() {
           </div>
         </section>
 
-        {/* ---------- BANNIÈRE DANGER IMMÉDIAT (hover glow) ---------- */}
         <section className="px-6 lg:px-10 -mt-4">
           <div className="max-w-5xl mx-auto bg-red-50 border border-red-200 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between transition-all duration-300 hover:shadow-[0_0_25px_rgba(220,38,38,0.15)] hover:border-red-300">
             <div className="flex items-start gap-4">
@@ -97,7 +95,6 @@ export default function Urgence() {
           </div>
         </section>
 
-        {/* ---------- CARTES NUMÉROS (hover glow + zoom) ---------- */}
         <section className="py-12 px-6 lg:px-10">
           <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
             {NUMEROS.map((n) => {
@@ -107,7 +104,6 @@ export default function Urgence() {
                   key={n.numero}
                   className="group relative bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col justify-between gap-6 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/60 hover:shadow-[0_0_30px_rgba(91,33,182,0.15)]"
                 >
-                  {/* Barre lumineuse en haut au survol */}
                   <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 
                   <div className="flex items-start gap-4">
@@ -144,10 +140,8 @@ export default function Urgence() {
           </div>
         </section>
 
-        {/* ---------- PLAN DE SÉCURITÉ ---------- */}
         <section className="pb-16 px-6 lg:px-10">
           <div className="max-w-5xl mx-auto bg-primary text-white rounded-3xl p-8 lg:p-12 grid lg:grid-cols-2 gap-10 items-center transition-all duration-300 hover:shadow-2xl">
-            {/* Gauche */}
             <div>
               <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center mb-5 transition-transform duration-300 hover:scale-110">
                 <Shield className="w-6 h-6 text-secondary" />
@@ -160,7 +154,6 @@ export default function Urgence() {
               </p>
             </div>
 
-            {/* Droite : étapes */}
             <div className="space-y-4">
               {PLAN_SECURITE.map((etape, i) => (
                 <div

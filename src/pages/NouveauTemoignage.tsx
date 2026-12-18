@@ -6,6 +6,8 @@ import Footer from '../components/Footer';
 
 type DisplayMode = 'pseudonym' | 'real_name' | 'anonymous';
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function NouveauTemoignage() {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
@@ -32,7 +34,7 @@ export default function NouveauTemoignage() {
     setLoading(true);
 
     try {
-      const res = await fetch('http://localhost:3000/api/testimonies', {
+      const res = await fetch(`${API}/api/testimonies`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

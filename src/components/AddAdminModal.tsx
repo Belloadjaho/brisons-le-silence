@@ -1,206 +1,216 @@
-import { useState } from 'react';
-import { XCircle, User, Mail, Lock, ShieldCheck, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard, MessageCircle, DollarSign,
+  Users, ShieldCheck, Menu, X, LogOut
+} from 'lucide-react';
+import logo from '../assets/logo.jpg';
+
+export type AdminTab =
+  | 'overview'
+  | 'testimonies'
+  | 'donations'
+  | 'users'
+  | 'admins';
 
 type Props = {
-  open: boolean;
-  onClose: () => void;
-  onCreated: () => void;
-  token: string | null;
+  activeTab: AdminTab;
+  onChangeTab: (tab: AdminTab) => void;
+  pendingCount: number;
 };
 
-export default function AddAdminModal({ open, onClose, onCreated, token }: Props) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+type NavContentProps = {
+  activeTab: AdminTab;
+  onSelect: (tab: AdminTab) => void;
+  pendingCount: number;
+};
 
-  if (!open) return null;
+function NavContent({ activeTab, onSelect, pendingCount }: NavContentProps) {
+  return (
+    <>
+      <div className="flex items-center gap-3 mb-10">
+        <div className="w-11 h-11 rounded-xl overflow-hidden bg-white border border-gray-100 flex items-center justify-center p-1">
+          <img
+            src={logo}
+            alt="Logo Brisons le silence"
+            className="w-full h-full object-contain"
+          />
+        </div>
+        <span className="font-heading font-bold leading-tight text-primary">
+          Brisons<br />
+          <span className="text-secondary">le silence</span>
+        </span>
+      </div>
 
-  const reset = () => {
-    setName('');
-    setEmail('');
-    setPassword('');
-    setConfirm('');
-    setError('');
+      <nav className="space-y-2 text-sm font-semibold">
+        <button
+          onClick={() => onSelect('overview')}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition ${
+            activeTab === 'overview'
+              ? 'bg-primary/10 text-primary'
+              : 'text-gray-600 hover:bg-gray-50'
+          }`}
+        >
+          <LayoutDashboard className="w-5 h-5" /> Vue d'ensemble
+        </button>
+
+        <p className="text-xs font-bold tracking-widest text-gray-400 uppercase pt-4 pb-1">
+          Gestion
+        </p>
+
+        <button
+          onClick={() => onSelect('testimonies')}
+          className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition ${
+            activeTab === 'testimonies'
+              ? 'bg-primary/10 text-primary'
+              : 'text-gray-600 hover:bg-gray-50'
+          }`}
+        >
+          <span className="flex items-center gap-3">
+            <MessageCircle className="w-5 h-5" /> Témoignages
+          </span>
+          {pendingCount > 0 && (
+            <span className="bg-secondary text-white text-xs rounded-full w-6 h-6 flex items-center justify-center">
+              {pendingCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          onClick={() => onSelect('donations')}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition ${
+            activeTab === 'donations'
+              ? 'bg-primary/10 text-primary'
+              : 'text-gray-600 hover:bg-gray-50'
+          }`}
+        >
+          <DollarSign className="w-5 h-5" /> Dons
+        </button>
+
+        <p className="text-xs font-bold tracking-widest text-gray-400 uppercase pt-4 pb-1">
+          Communauté
+        </p>
+
+        <button
+          onClick={() => onSelect('users')}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition ${
+            activeTab === 'users'
+              ? 'bg-primary/10 text-primary'
+              : 'text-gray-600 hover:bg-gray-50'
+          }`}
+        >
+          <Users className="w-5 h-5" /> Utilisateurs
+        </button>
+
+        <button
+          onClick={() => onSelect('admins')}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition ${
+            activeTab === 'admins'
+              ? 'bg-primary/10 text-primary'
+              : 'text-gray-600 hover:bg-gray-50'
+          }`}
+        >
+          <ShieldCheck className="w-5 h-5" /> Admins
+        </button>
+      </nav>
+    </>
+  );
+}
+
+export default function AdminSidebar({ activeTab, onChangeTab, pendingCount }: Props) {
+  const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const handleSelect = (tab: AdminTab) => {
+    onChangeTab(tab);
+    setMobileOpen(false);
   };
 
-  const handleClose = () => {
-    reset();
-    onClose();
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-
-    if (password.length < 8) {
-      setError('Le mot de passe doit faire au moins 8 caractères.');
-      return;
-    }
-    if (password !== confirm) {
-      setError('Les mots de passe ne correspondent pas.');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch('http://localhost:3000/api/admin/admins', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ name, email, password }),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || 'Erreur lors de la création.');
-      } else {
-        reset();
-        onCreated();
-        onClose();
-      }
-    } catch {
-      setError('Impossible de joindre le serveur.');
-    } finally {
-      setLoading(false);
-    }
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    navigate('/');
+    window.location.reload();
   };
 
   return (
-    <div
-      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-      onClick={handleClose}
-    >
-      <div
-        className="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+    <>
+      {/* Sidebar desktop */}
+      <aside className="w-64 bg-white border-r border-gray-100 flex-col p-6 shrink-0 hidden lg:flex min-h-screen">
+        <div className="flex-1">
+          <NavContent
+            activeTab={activeTab}
+            onSelect={handleSelect}
+            pendingCount={pendingCount}
+          />
+        </div>
+
+        <button
+          onClick={handleLogout}
+          className="mt-6 w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-600 hover:bg-red-50 hover:text-danger transition"
+        >
+          <LogOut className="w-5 h-5" /> Déconnexion
+        </button>
+      </aside>
+
+      {/* Bouton burger mobile */}
+      <button
+        onClick={() => setMobileOpen(true)}
+        className="lg:hidden fixed top-4 left-4 z-40 bg-primary text-white p-3 rounded-xl shadow-lg"
+        aria-label="Ouvrir le menu"
       >
-        {/* En-tête */}
-        <div className="flex items-start justify-between p-6 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <h2 className="font-heading font-bold text-xl text-gray-900">
-                Ajouter un administrateur
-              </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Ce compte aura accès à tout l'espace admin.
-              </p>
-            </div>
-          </div>
+        <Menu className="w-5 h-5" />
+      </button>
+
+      {/* Overlay mobile */}
+      <div
+        className={`lg:hidden fixed inset-0 bg-black/50 z-50 transition-opacity duration-300 ${
+          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setMobileOpen(false)}
+      />
+
+      {/* Drawer mobile */}
+      <aside
+        className={`lg:hidden fixed left-0 top-0 bottom-0 w-72 bg-white p-6 overflow-y-auto z-50 shadow-2xl transition-transform duration-300 ease-out flex flex-col ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex justify-end mb-4">
           <button
-            onClick={handleClose}
-            className="p-2 rounded-lg hover:bg-gray-100 shrink-0"
+            onClick={() => setMobileOpen(false)}
+            className="p-2 rounded-lg hover:bg-gray-100"
+            aria-label="Fermer le menu"
           >
-            <XCircle className="w-5 h-5 text-gray-400" />
+            <X className="w-5 h-5 text-gray-500" />
           </button>
         </div>
 
-        {/* Formulaire */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-semibold text-gray-800 mb-2">
-              Nom complet
-            </label>
-            <div className="relative">
-              <User className="w-4 h-4 text-primary absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ex. Clarisse"
-                required
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
-          </div>
+        <div className="flex-1">
+          <NavContent
+            activeTab={activeTab}
+            onSelect={handleSelect}
+            pendingCount={pendingCount}
+          />
+        </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-800 mb-2">
-              Adresse e-mail
-            </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-primary absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@exemple.com"
-                required
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-800 mb-2">
-              Mot de passe
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-primary absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="8 caractères minimum"
-                required
-                minLength={8}
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-gray-800 mb-2">
-              Confirmer le mot de passe
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-primary absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="Ressaisissez le mot de passe"
-                required
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <p className="text-sm text-danger bg-red-50 px-3 py-2 rounded">{error}</p>
-          )}
-
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="flex-1 px-4 py-2.5 rounded-lg border border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 transition"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 px-4 py-2.5 rounded-lg bg-primary text-white font-semibold hover:bg-primary/90 transition disabled:opacity-60 flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Création...
-                </>
-              ) : (
-                'Créer l’admin'
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <button
+          onClick={handleLogout}
+          className="mt-6 w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-600 hover:bg-red-50 hover:text-danger transition"
+        >
+          <LogOut className="w-5 h-5" /> Déconnexion
+        </button>
+      </aside>
+    </>
   );
 }

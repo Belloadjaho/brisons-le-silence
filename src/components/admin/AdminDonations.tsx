@@ -30,6 +30,8 @@ type Props = {
   onStatsUpdated?: () => void;
 };
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function AdminDonations({
   token,
   adminName,
@@ -48,7 +50,7 @@ export default function AdminDonations({
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:3000/api/admin/donations', {
+      const res = await fetch(`${API}/api/admin/donations`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -72,7 +74,7 @@ export default function AdminDonations({
     const id = confirmDelete.id;
     setDeletingId(id);
     try {
-      const res = await fetch(`http://localhost:3000/api/admin/donations/${id}`, {
+      const res = await fetch(`${API}/api/admin/donations/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -329,13 +331,13 @@ export default function AdminDonations({
             <div className="flex-1 overflow-y-auto p-4 bg-gray-50 flex items-center justify-center">
               {isPdf(preuveOuverte) ? (
                 <iframe
-                  src={`http://localhost:3000${preuveOuverte}`}
+                  src={`${API}${preuveOuverte}`}
                   className="w-full h-[70vh] rounded-lg"
                   title="Preuve PDF"
                 />
               ) : (
                 <img
-                  src={`http://localhost:3000${preuveOuverte}`}
+                  src={`${API}${preuveOuverte}`}
                   alt="Preuve de paiement"
                   className="max-h-[75vh] rounded-lg object-contain"
                 />
@@ -344,7 +346,7 @@ export default function AdminDonations({
 
             <div className="p-4 border-t border-gray-100 flex justify-end">
               <a
-                href={`http://localhost:3000${preuveOuverte}`}
+                href={`${API}${preuveOuverte}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-sm font-semibold text-primary hover:underline"

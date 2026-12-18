@@ -43,6 +43,8 @@ const toastStyles = {
   pending: 'bg-yellow-500 text-white',
 };
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function Admin() {
   const navigate = useNavigate();
   const token = localStorage.getItem('token') || sessionStorage.getItem('token');
@@ -82,16 +84,16 @@ export default function Admin() {
     }
 
     Promise.all([
-      fetch('http://localhost:3000/api/admin/stats', {
+      fetch(`${API}/api/admin/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       }).then((r) => (r.ok ? r.json() : Promise.reject('Erreur stats'))),
-      fetch('http://localhost:3000/api/admin/testimonies', {
+      fetch(`${API}/api/admin/testimonies`, {
         headers: { Authorization: `Bearer ${token}` },
       }).then((r) => (r.ok ? r.json() : Promise.reject('Erreur témoignages'))),
-      fetch('http://localhost:3000/api/admin/users', {
+      fetch(`${API}/api/admin/users`, {
         headers: { Authorization: `Bearer ${token}` },
       }).then((r) => (r.ok ? r.json() : Promise.reject('Erreur utilisateurs'))),
-      fetch('http://localhost:3000/api/admin/admins', {
+      fetch(`${API}/api/admin/admins`, {
         headers: { Authorization: `Bearer ${token}` },
       }).then((r) => (r.ok ? r.json() : Promise.reject('Erreur admins'))),
     ])
@@ -112,7 +114,7 @@ export default function Admin() {
 
   const refreshStats = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/admin/stats', {
+      const res = await fetch(`${API}/api/admin/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) setStats(await res.json());
@@ -123,7 +125,7 @@ export default function Admin() {
 
   const handleStatusChange = async (id: string, status: string) => {
     try {
-      const res = await fetch(`http://localhost:3000/api/admin/testimonies/${id}`, {
+      const res = await fetch(`${API}/api/admin/testimonies/${id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -177,17 +179,14 @@ export default function Admin() {
 
     const blocked = !u.is_blocked;
     try {
-      const res = await fetch(
-        `http://localhost:3000/api/admin/users/${u.id}/block`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ blocked }),
-        }
-      );
+      const res = await fetch(`${API}/api/admin/users/${u.id}/block`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ blocked }),
+      });
 
       if (res.ok) {
         if (u.role === 'admin') {
@@ -215,7 +214,7 @@ export default function Admin() {
 
   const refreshAdmins = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/admin/admins', {
+      const res = await fetch(`${API}/api/admin/admins`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) setAdmins(await res.json());

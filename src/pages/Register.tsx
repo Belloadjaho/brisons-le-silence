@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { User, Mail, Lock, ShieldCheck, ArrowRight } from 'lucide-react';
 import logo from '../assets/logo.jpg';
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function Register() {
   const navigate = useNavigate();
   const [name, setName] = useState('');
@@ -23,7 +25,7 @@ export default function Register() {
 
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:3000/api/auth/register', {
+      const res = await fetch(`${API}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password }),
@@ -33,7 +35,6 @@ export default function Register() {
       if (!res.ok) {
         setError(data.message || 'Erreur lors de la création du compte.');
       } else {
-        // ✅ Redirection vers la page de connexion avec un message de succès
         navigate('/login', { state: { registered: true } });
       }
     } catch {
@@ -47,7 +48,6 @@ export default function Register() {
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* ---------- COLONNE GAUCHE (VIOLET) ---------- */}
       <div className="lg:w-[45%] bg-primary text-white p-8 lg:p-12 flex flex-col justify-between">
-        {/* Logo + nom */}
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center p-1.5 shadow-sm">
             <img
@@ -61,7 +61,6 @@ export default function Register() {
           </span>
         </div>
 
-        {/* Bloc central */}
         <div className="my-12">
           <div className="flex items-center gap-2 mb-4">
             <span className="w-6 h-0.5 bg-secondary"></span>
@@ -76,7 +75,6 @@ export default function Register() {
             Créez votre compte pour suivre vos actions, vos dons et accéder à un accompagnement personnalisé.
           </p>
 
-          {/* Carte sécurité */}
           <div className="mt-10 bg-white/10 border border-white/20 rounded-xl p-5 flex gap-4">
             <ShieldCheck className="w-6 h-6 shrink-0 mt-1" />
             <div>
@@ -88,7 +86,6 @@ export default function Register() {
           </div>
         </div>
 
-        {/* Bas */}
         <p className="text-sm text-white/70">
           Besoin d'aide immédiate ? Appelez le <strong>117</strong>
         </p>
@@ -97,7 +94,6 @@ export default function Register() {
       {/* ---------- COLONNE DROITE (BLANCHE) ---------- */}
       <div className="lg:w-[55%] bg-white p-8 lg:p-12 flex flex-col justify-center">
         <div className="max-w-md w-full mx-auto">
-          {/* En-tête */}
           <div className="flex items-center gap-2 mb-3">
             <span className="w-6 h-0.5 bg-secondary"></span>
             <span className="text-xs font-semibold tracking-widest text-primary uppercase">
@@ -112,7 +108,6 @@ export default function Register() {
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Nom */}
             <div>
               <label className="block text-sm font-semibold text-gray-800 mb-2">
                 Nom ou pseudonyme
@@ -130,7 +125,6 @@ export default function Register() {
               </div>
             </div>
 
-            {/* Email */}
             <div>
               <label className="block text-sm font-semibold text-gray-800 mb-2">
                 Adresse e-mail
@@ -148,7 +142,6 @@ export default function Register() {
               </div>
             </div>
 
-            {/* Mot de passe */}
             <div>
               <label className="block text-sm font-semibold text-gray-800 mb-2">
                 Mot de passe
@@ -167,7 +160,6 @@ export default function Register() {
               </div>
             </div>
 
-            {/* Conditions */}
             <label className="flex items-start gap-3 text-sm text-gray-600 cursor-pointer">
               <input
                 type="checkbox"
@@ -184,7 +176,6 @@ export default function Register() {
               <p className="text-sm text-danger bg-red-50 px-3 py-2 rounded">{error}</p>
             )}
 
-            {/* Bouton créer */}
             <button
               type="submit"
               disabled={loading}
@@ -195,7 +186,6 @@ export default function Register() {
             </button>
           </form>
 
-          {/* Bas de page */}
           <p className="text-center text-gray-600 mt-8">
             Vous avez déjà un compte ?{' '}
             <Link to="/login" className="text-primary font-semibold hover:underline">

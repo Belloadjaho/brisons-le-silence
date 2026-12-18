@@ -11,6 +11,8 @@ type Props = {
   testimonies: Testimony[];
 };
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function AddDonationModal({
   open,
   onClose,
@@ -82,7 +84,7 @@ export default function AddDonationModal({
       formData.append('recorded_by', adminName);
       if (proofFile) formData.append('proof', proofFile);
 
-      const res = await fetch('http://localhost:3000/api/admin/donations', {
+      const res = await fetch(`${API}/api/admin/donations`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -277,7 +279,7 @@ export default function AddDonationModal({
             />
           </div>
 
-          {/* ✅ Preuve de paiement */}
+          {/* Preuve de paiement */}
           <div>
             <label className="block text-xs font-bold text-gray-600 uppercase mb-1">
               Preuve de paiement (image ou PDF)
@@ -306,7 +308,6 @@ export default function AddDonationModal({
               />
             </label>
 
-            {/* Aperçu image */}
             {proofPreview && (
               <div className="mt-3 relative">
                 <img
