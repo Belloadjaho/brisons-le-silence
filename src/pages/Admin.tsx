@@ -78,8 +78,9 @@ export default function Admin() {
   const [showAddAdmin, setShowAddAdmin] = useState(false);
 
   useEffect(() => {
-    if (!token) {
-      navigate('/login');
+    // 🔒 Si pas connecté (ou pas admin) → redirection vers l'accueil
+    if (!token || currentUser?.role !== 'admin') {
+      navigate('/');
       return;
     }
 
@@ -105,7 +106,7 @@ export default function Admin() {
       })
       .catch((err) => setError(typeof err === 'string' ? err : 'Erreur serveur.'))
       .finally(() => setLoading(false));
-  }, [token, navigate]);
+  }, [token, navigate, currentUser]);
 
   const showToast = (message: string, type: Toast['type'] = 'success') => {
     setToast({ message, type });
