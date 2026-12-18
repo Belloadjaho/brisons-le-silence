@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, Heart, ShieldCheck, Phone, Quote, Lock
 } from 'lucide-react';
@@ -7,6 +8,24 @@ import Footer from '../components/Footer';
 import hero from '../assets/hero.jpg';
 
 export default function Home() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const rawUser = localStorage.getItem('user') || sessionStorage.getItem('user');
+
+    if (token && rawUser) {
+      try {
+        const user = JSON.parse(rawUser);
+        if (user.role === 'admin') {
+          navigate('/admin', { replace: true });
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+  }, [navigate]);
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <Header />
@@ -17,7 +36,6 @@ export default function Home() {
           <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                
                 <span className="text-xs font-semibold tracking-widest text-primary uppercase">
                   Votre voix compte
                 </span>
@@ -58,7 +76,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* ✅ IMAGE AVEC ZOOM AU SURVOL */}
             <div className="relative group">
               <div className="aspect-[4/5] rounded-3xl overflow-hidden shadow-lg">
                 <img
@@ -109,7 +126,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- NOTRE MISSION (EFFET GLOW AU SURVOL) ---------- */}
+        {/* ---------- NOTRE MISSION ---------- */}
         <section className="py-20 px-6 lg:px-10 bg-white">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-14">
@@ -125,10 +142,8 @@ export default function Home() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
-              {/* Carte 1 */}
               <div className="group relative p-8 rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_0_25px_rgba(91,33,182,0.15)] overflow-hidden">
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/20 group-hover:shadow-[0_0_15px_rgba(91,33,182,0.3)]">
                   <Quote className="w-7 h-7 text-primary transition-transform duration-300 group-hover:rotate-12" />
                 </div>
@@ -140,10 +155,8 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Carte 2 */}
               <div className="group relative p-8 rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_0_25px_rgba(91,33,182,0.15)] overflow-hidden">
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/20 group-hover:shadow-[0_0_15px_rgba(91,33,182,0.3)]">
                   <ShieldCheck className="w-7 h-7 text-primary transition-transform duration-300 group-hover:rotate-12" />
                 </div>
@@ -155,10 +168,8 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Carte 3 */}
               <div className="group relative p-8 rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-[0_0_25px_rgba(91,33,182,0.15)] overflow-hidden">
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/20 group-hover:shadow-[0_0_15px_rgba(91,33,182,0.3)]">
                   <Heart className="w-7 h-7 text-primary transition-transform duration-300 group-hover:scale-125" />
                 </div>
